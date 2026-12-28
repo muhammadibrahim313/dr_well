@@ -19,7 +19,7 @@ st.set_page_config(page_title="Dr. Well", page_icon="👨‍⚕️", layout="wid
 
 # Initialize Groq API with environment variable
 groq_api_key = os.getenv('GROQ_API_KEY')
-client = Groq(api_key=groq_api_key)
+client = Groq(api_key=groq_api_key or "missing")  # without a key the page still opens
 
 # Initialize session state for navigation
 if 'page' not in st.session_state:
@@ -62,14 +62,13 @@ def get_ai_response(prompt, system_role):
                 {"role": "system", "content": "You are Dr. Well, an AI medical assistant who provides evidence-based advice and suggestions. Always introduce yourself as Dr. Well and maintain a professional yet friendly tone."},
                 {"role": "user", "content": prompt}
             ],
-            model="mixtral-8x7b-32768",
+            model="openai/gpt-oss-120b",
             temperature=0.5,
-            max_tokens=1024,
+            max_tokens=2048,
         )
         return chat_completion.choices[0].message.content
-    except Exception as e:
-        st.error(f"Error in AI response: {str(e)}")
-        return "I apologize, but I'm unable to provide a response at this time. - Dr. Well"
+    except Exception:
+        return "The AI is not available right now. Everything else in this app still works."
 
 # Sidebar and Navigation
 with st.sidebar:
